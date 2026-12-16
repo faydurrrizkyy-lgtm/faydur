@@ -1,444 +1,685 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Faydur,Store — Toko Dagang Kreatif</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
+
 <body class="bg-stone-100 text-stone-900 min-h-screen flex flex-col">
 
-  <!-- Top Navigation -->
-  <nav class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="#" class="flex items-center gap-2.5">
-        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center shadow-sm">F</span>
-        <span class="text-xl font-extrabold tracking-tight text-stone-900">Faydur,Store</span>
-      </a>
+<nav class="bg-white border-b sticky top-0 z-30">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2">
+      <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center">F</span>
+      <span class="text-xl font-extrabold">Faydur,Store</span>
+    </a>
+    <div class="flex gap-2">
+      <button onclick="openManager()" class="px-3 py-2 rounded-xl border text-xs font-bold">
+        Kelola Katalog
+      </button>
+      <button onclick="toggleDrawer(true)" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold">
+        Keranjang <span id="bag-badge" class="bg-amber-500 text-black px-2 rounded-full">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
 
-      <div class="flex items-center gap-2.5">
-        <button onclick="openManager()" class="px-3.5 py-2 rounded-xl border border-stone-300 text-xs font-bold text-stone-700 hover:bg-stone-50 transition">
-          Kelola Katalog
+<section class="max-w-7xl mx-auto px-4 pt-8 pb-4 w-full">
+  <div class="rounded-3xl bg-stone-900 text-white p-8 sm:p-10 flex flex-col md:flex-row justify-between gap-6">
+    <div>
+      <p class="text-xs uppercase tracking-widest font-bold text-amber-400">Faydur,Store Catalog</p>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mt-2">
+        Pilihan Produk Dagang Harian & Kreatif
+      </h1>
+      <p class="text-stone-300 mt-3">
+        Jelajahi produk pilihan dan pesan langsung melalui WhatsApp.
+      </p>
+    </div>
+    <div class="bg-stone-800 rounded-2xl p-5">
+      <p class="text-xs text-stone-400">Total Produk Tersedia</p>
+      <p id="catalog-total" class="text-3xl font-black text-amber-400">20 Item</p>
+    </div>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 py-3 w-full">
+  <div class="bg-white border rounded-2xl p-3 flex flex-col sm:flex-row gap-3 justify-between">
+    <div id="category-tabs" class="flex flex-wrap gap-2"></div>
+    <input id="search-box" type="search"
+      placeholder="Cari nama atau deskripsi produk..."
+      class="sm:w-72 border rounded-xl px-3 py-2 text-sm">
+  </div>
+</section>
+
+<main class="max-w-7xl mx-auto px-4 py-5 flex-1 w-full">
+  <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+</main>
+
+<footer class="bg-white border-t mt-10 py-6 text-center text-xs text-stone-500">
+  <p class="font-bold text-stone-800">Faydur,Store</p>
+  <p class="mt-1">Belanja mudah & terhubung langsung ke WhatsApp.</p>
+  <p class="mt-1">Pembayaran DANA tersedia.</p>
+</footer>
+
+<!-- DETAIL PRODUK -->
+<div id="preview-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
+    <div class="relative bg-stone-100">
+      <img id="preview-photo" src="" alt="" class="w-full h-64 object-cover">
+      <button onclick="closePreview()" class="absolute top-3 right-3 bg-white rounded-full w-9 h-9 font-bold">×</button>
+    </div>
+    <div class="p-6 space-y-3">
+      <span id="preview-cat" class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full"></span>
+      <h2 id="preview-title" class="text-xl font-extrabold"></h2>
+      <p id="preview-price" class="text-lg font-black text-amber-600"></p>
+      <p id="preview-desc" class="text-sm text-stone-600"></p>
+      <p class="text-xs">Stok tersedia: <strong id="preview-stock"></strong></p>
+      <div class="flex gap-2">
+        <button id="preview-cart-btn" class="flex-1 bg-stone-900 text-white font-bold py-3 rounded-xl text-sm">
+          Masukkan ke Keranjang
         </button>
-        <button onclick="toggleDrawer(true)" class="relative px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 transition flex items-center gap-2">
-          <span>Keranjang</span>
-          <span id="bag-badge" class="bg-amber-500 text-stone-950 font-extrabold px-2 py-0.5 rounded-full text-[11px]">0</span>
+        <button onclick="closePreview()" class="px-4 py-3 border rounded-xl text-sm">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KELOLA KATALOG -->
+<div id="manager-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 border-b flex justify-between">
+      <h3 class="font-extrabold">Kelola Produk — Faydur,Store</h3>
+      <button onclick="closeManager()" class="text-2xl">×</button>
+    </div>
+
+    <div class="p-6 overflow-y-auto space-y-6">
+      <form id="item-form" class="bg-stone-50 border rounded-2xl p-4 space-y-3">
+        <input type="hidden" id="item-id">
+        <p id="item-form-label" class="text-xs font-extrabold uppercase">Tambah Produk Baru</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="f-nama" required placeholder="Nama produk" class="border rounded-xl px-3 py-2 text-sm">
+          <input id="f-kategori" required placeholder="Kategori" class="border rounded-xl px-3 py-2 text-sm">
+          <input id="f-harga" required type="number" min="0" placeholder="Harga (Rp)" class="border rounded-xl px-3 py-2 text-sm">
+          <input id="f-stok" required type="number" min="0" placeholder="Stok" class="border rounded-xl px-3 py-2 text-sm">
+        </div>
+
+        <input id="f-foto" required type="url" placeholder="URL gambar produk" class="w-full border rounded-xl px-3 py-2 text-sm">
+        <textarea id="f-deskripsi" required rows="2" placeholder="Deskripsi produk" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 font-bold text-xs">Simpan</button>
+          <button type="button" onclick="clearItemForm()" class="px-4 py-2 rounded-xl border text-xs">Bersihkan</button>
+          <button type="button" onclick="restoreItems()" class="ml-auto text-xs text-red-600 font-bold">Reset 20 Produk Awal</button>
+        </div>
+      </form>
+
+      <div id="manager-list" class="space-y-2"></div>
+    </div>
+  </div>
+</div>
+
+<!-- KERANJANG -->
+<div id="bag-drawer" class="fixed inset-0 bg-black/60 z-40 hidden justify-end">
+  <div class="bg-white w-full max-w-md h-full flex flex-col p-6 shadow-2xl overflow-y-auto">
+
+    <div class="flex justify-between pb-4 border-b">
+      <h3 class="font-extrabold text-lg">Keranjang Belanja</h3>
+      <button onclick="toggleDrawer(false)" class="text-2xl">×</button>
+    </div>
+
+    <div id="bag-list" class="flex-1 py-4 space-y-2.5"></div>
+
+    <!-- RINCIAN PEMBAYARAN -->
+    <div class="border-t pt-4 space-y-4">
+
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span>Subtotal Produk</span>
+          <span id="bag-subtotal">Rp 0</span>
+        </div>
+
+        <div class="flex justify-between">
+          <span>Ongkos Kirim</span>
+          <span class="font-bold">Rp 7.000</span>
+        </div>
+
+        <div class="flex justify-between border-t pt-3 text-base font-extrabold">
+          <span>Total Pembayaran</span>
+          <span id="bag-total" class="text-amber-600">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- PEMBAYARAN DANA -->
+      <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="font-extrabold text-blue-800">Pembayaran DANA</p>
+          <span class="font-black text-blue-600">DANA</span>
+        </div>
+
+        <p class="text-xs text-blue-700">
+          Silakan transfer pembayaran ke akun DANA berikut.
+        </p>
+
+        <div>
+          <p class="text-xs text-stone-500">Nama Penerima</p>
+          <p class="font-extrabold text-stone-900">FAYDUR RIZKY</p>
+        </div>
+
+        <div>
+          <p class="text-xs text-stone-500">Nomor DANA</p>
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-lg font-extrabold text-blue-800">087846433339</p>
+            <button type="button" onclick="copyDana()"
+              class="bg-blue-600 text-white px-3 py-2 rounded-lg text-xs font-bold">
+              Salin Nomor
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-blue-700">
+          Pastikan nama penerima dan jumlah transfer sudah benar sebelum melakukan pembayaran.
+        </p>
+      </div>
+
+      <!-- DATA PEMBELI -->
+      <form id="order-form" class="space-y-2.5">
+        <p class="font-extrabold text-sm">Data Pembeli</p>
+
+        <input id="o-nama" required type="text"
+          placeholder="Nama lengkap pembeli"
+          class="w-full border rounded-xl px-3 py-2 text-sm">
+
+        <input id="o-wa" required type="tel"
+          placeholder="Nomor WhatsApp pembeli"
+          class="w-full border rounded-xl px-3 py-2 text-sm">
+
+        <textarea id="o-alamat" required rows="2"
+          placeholder="Alamat lengkap pengiriman"
+          class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
+
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+          Pesan & Konfirmasi via WhatsApp
         </button>
-      </div>
+      </form>
+
+      <p class="text-xs text-stone-400 text-center">
+        Pesanan akan dikirim ke WhatsApp admin untuk konfirmasi.
+      </p>
     </div>
-  </nav>
+  </div>
+</div>
 
-  <!-- Hero Section -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4 w-full">
-    <div class="rounded-3xl bg-stone-900 text-white p-7 sm:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6 shadow-md">
-      <div class="space-y-2 max-w-2xl">
-        <p class="text-xs uppercase tracking-widest font-bold text-amber-400">Faydur,Store Catalog</p>
-        <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">Pilihan Produk Dagang Harian &amp; Kreatif</h1>
-        <p class="text-sm sm:text-base text-stone-300">Jelajahi 20 produk siap pesan dengan detail lengkap dan pemesanan cepat langsung via WhatsApp.</p>
-      </div>
-      <div class="bg-stone-800 border border-stone-700 rounded-2xl px-5 py-4 shrink-0">
-        <p class="text-xs text-stone-400">Total Produk Tersedia</p>
-        <p id="catalog-total" class="text-2xl font-black text-amber-400 mt-0.5">20 Item</p>
-      </div>
-    </div>
-  </section>
+<script>
+const ADMIN_WA = "6287846433339";
+const DANA_NUMBER = "087846433339";
+const DANA_NAME = "FAYDUR RIZKY";
+const SHIPPING_FEE = 7000;
+const STORE_KEY = "faydur_store_catalog_v1";
 
-  <!-- Filter & Search Bar -->
-  <section class="max-w-7xl mx-auto px-4 sm:px-6 py-3 w-full">
-    <div class="bg-white border border-stone-200 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
-      <div id="category-tabs" class="flex flex-wrap gap-1.5"></div>
-      <input id="search-box" oninput="drawStorefront()" type="search" placeholder="Cari nama atau deskripsi produk..." class="sm:w-72 border border-stone-300 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:border-amber-500" />
-    </div>
-  </section>
+const INITIAL_ITEMS = [
+  {id:1,nama:"Tote Bag Kanvas Ilustrasi Kampus",kategori:"Fashion & Aksesoris",harga:45000,stok:25,deskripsi:"Tote bag bahan kanvas tebal premium dengan sablon ilustrasi karya mahasiswa desain. Muat laptop 14 inci dan buku kuliah.",foto:"https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80"},
+  {id:2,nama:"Kopi Susu Gula Aren Botol 500ml",kategori:"Kuliner",harga:22000,stok:40,deskripsi:"Racikan kopi robusta pilihan dengan gula aren organik dan susu segar.",foto:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80"},
+  {id:3,nama:"Lampu Meja Belajar Kayu Minimalis",kategori:"Kriya & Dekorasi",harga:85000,stok:12,deskripsi:"Lampu meja estetik buatan tangan dari kayu pinus daur ulang dengan cahaya warm white.",foto:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80"},
+  {id:4,nama:"Sticker Pack Vinyl Anti Air (Isi 10)",kategori:"Merchandise",harga:15000,stok:60,deskripsi:"Set 10 stiker vinyl laminasi doff bertema kehidupan mahasiswa. Tahan air.",foto:"https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=600&q=80"},
+  {id:5,nama:"Keripik Pisang Cokelat Lumer",kategori:"Kuliner",harga:18000,stok:35,deskripsi:"Keripik pisang kepok renyah berbalut cokelat bubuk premium.",foto:"https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80"},
+  {id:6,nama:"Notebook Planner Kuliah A5",kategori:"Alat Tulis",harga:30000,stok:30,deskripsi:"Buku catatan A5 dengan layout jadwal kuliah dan tracker tugas.",foto:"https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80"},
+  {id:7,nama:"Kaos Polos Oversized Cotton Combed 24s",kategori:"Fashion & Aksesoris",harga:65000,stok:28,deskripsi:"Kaos potongan oversized adem dan menyerap keringat.",foto:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"},
+  {id:8,nama:"Brownies Fudgy Almond Panggang",kategori:"Kuliner",harga:48000,stok:18,deskripsi:"Brownies cokelat pekat dengan shiny crust dan taburan almond panggang.",foto:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80"},
+  {id:9,nama:"Stand Laptop Lipat Aluminium",kategori:"Aksesoris Tech",harga:75000,stok:22,deskripsi:"Penyangga laptop ergonomis yang bisa dilipat ringkas.",foto:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80"},
+  {id:10,nama:"Lilin Aromaterapi Lavender & Vanilla",kategori:"Kriya & Dekorasi",harga:38000,stok:24,deskripsi:"Scented candle berbahan soy wax alami dengan aroma menenangkan.",foto:"https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80"},
+  {id:11,nama:"Gantungan Kunci Akrilik Custom Karakter",kategori:"Merchandise",harga:16000,stok:50,deskripsi:"Keychain akrilik cetak dua sisi dengan ilustrasi original.",foto:"https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80"},
+  {id:12,nama:"Dimsum Ayam Udang Frozen (Isi 10)",kategori:"Kuliner",harga:32000,stok:45,deskripsi:"Dimsum homemade ayam dan udang dengan saus sambal.",foto:"https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80"},
+  {id:13,nama:"Pouch Resleting Kanvas Serbaguna",kategori:"Fashion & Aksesoris",harga:25000,stok:35,deskripsi:"Dompet serbaguna untuk charger, kabel data, pulpen, dan perlengkapan kecil.",foto:"https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80"},
+  {id:14,nama:"Pulpen Gel 0.5mm Tinta Hitam (Pack 3)",kategori:"Alat Tulis",harga:19000,stok:70,deskripsi:"Pulpen tinta gel halus, cepat kering, dan nyaman untuk menulis.",foto:"https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=600&q=80"},
+  {id:15,nama:"Tumbler Stainless Vacuum 500ml",kategori:"Aksesoris Tech",harga:68000,stok:20,deskripsi:"Botol minum insulated yang menjaga suhu minuman dan anti tumpah.",foto:"https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80"},
+  {id:16,nama:"Vas Bunga Keramik Mini Pastel",kategori:"Kriya & Dekorasi",harga:42000,stok:16,deskripsi:"Vas keramik mungil bernuansa pastel untuk bunga kering.",foto:"https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=600&q=80"},
+  {id:17,nama:"Cookies Choco Chips Renyah (Toples)",kategori:"Kuliner",harga:35000,stok:30,deskripsi:"Cookies dengan choco chips melimpah dan butter wangi.",foto:"https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80"},
+  {id:18,nama:"Mousepad Deskmat Hitam Polos XL",kategori:"Aksesoris Tech",harga:52000,stok:27,deskripsi:"Alas meja ukuran lebar dengan permukaan halus dan karet anti slip.",foto:"https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=600&q=80"},
+  {id:19,nama:"Topi Baseball Cap Katun Bordir",kategori:"Fashion & Aksesoris",harga:40000,stok:26,deskripsi:"Topi kasual berbahan katun dengan strap pengatur ukuran.",foto:"https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80"},
+  {id:20,nama:"Sticky Notes & Pembatas Buku Estetik",kategori:"Alat Tulis",harga:14000,stok:55,deskripsi:"Paket sticky notes warna lembut untuk menandai halaman buku.",foto:"https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=600&q=80"}
+];
 
-  <!-- Product Grid -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex-1 w-full">
-    <div id="store-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
-  </main>
+const rupiah = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-stone-200 mt-10 py-6 text-center text-xs text-stone-500">
-    <p class="font-bold text-stone-700">Faydur,Store</p>
-    <p class="mt-1">Belanja mudah &amp; terhubung langsung ke WhatsApp.</p>
-  </footer>
+function loadCatalog() {
+  try {
+    const saved = localStorage.getItem(STORE_KEY);
+    return saved ? JSON.parse(saved) : [...INITIAL_ITEMS];
+  } catch {
+    return [...INITIAL_ITEMS];
+  }
+}
 
-  <!-- Detail Modal -->
-  <div id="preview-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl border border-stone-200">
-      <div class="relative bg-stone-100">
-        <img id="preview-photo" src="" alt="" class="w-full h-64 object-cover" />
-        <button onclick="closePreview()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 font-bold shadow flex items-center justify-center hover:bg-stone-100">&times;</button>
-      </div>
-      <div class="p-6 space-y-3">
-        <span id="preview-cat" class="inline-block text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full"></span>
-        <h2 id="preview-title" class="text-xl font-extrabold text-stone-900"></h2>
-        <p id="preview-price" class="text-lg font-black text-amber-600"></p>
-        <p id="preview-desc" class="text-sm text-stone-600 leading-relaxed"></p>
-        <p class="text-xs text-stone-500 pt-1">Stok tersedia: <strong id="preview-stock" class="text-stone-800"></strong></p>
-        <div class="pt-4 flex gap-2.5">
-          <button id="preview-cart-btn" class="flex-1 bg-stone-900 text-white font-bold py-3 rounded-xl text-sm hover:bg-stone-800 transition">
-            Masukkan ke Keranjang
-          </button>
-          <button onclick="closePreview()" class="px-4 py-3 rounded-xl border border-stone-300 text-sm font-semibold text-stone-700 hover:bg-stone-50">
-            Tutup
+let catalog = loadCatalog();
+let bag = [];
+let activeCategory = "Semua";
+
+function saveCatalog() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(catalog));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function buildCategoryTabs() {
+  const cats = ["Semua", ...new Set(catalog.map(x => x.kategori || "Umum"))];
+
+  if (!cats.includes(activeCategory)) activeCategory = "Semua";
+
+  document.getElementById("category-tabs").innerHTML = cats.map(cat => `
+    <button data-category="${escapeHTML(cat)}"
+      class="category-btn px-3 py-1.5 rounded-xl text-xs font-bold ${
+        cat === activeCategory
+        ? "bg-amber-500 text-stone-950"
+        : "bg-stone-100 text-stone-600"
+      }">
+      ${escapeHTML(cat)}
+    </button>
+  `).join("");
+}
+
+function selectCategory(cat) {
+  activeCategory = cat;
+  buildCategoryTabs();
+  drawStorefront();
+}
+
+function drawStorefront() {
+  document.getElementById("catalog-total").textContent = catalog.length + " Item";
+
+  const q = document.getElementById("search-box").value.trim().toLowerCase();
+
+  const filtered = catalog.filter(item => {
+    const matchCat = activeCategory === "Semua" || item.kategori === activeCategory;
+    const matchText = !q ||
+      item.nama.toLowerCase().includes(q) ||
+      (item.deskripsi || "").toLowerCase().includes(q);
+
+    return matchCat && matchText;
+  });
+
+  const grid = document.getElementById("store-grid");
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="col-span-full bg-white border rounded-2xl p-10 text-center text-sm text-stone-500">
+        Produk tidak ditemukan.
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => `
+    <article class="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition">
+      <img data-preview="${item.id}" src="${escapeHTML(item.foto)}"
+        alt="${escapeHTML(item.nama)}"
+        onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Faydur+Store'"
+        class="w-full h-44 object-cover cursor-pointer">
+
+      <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold bg-stone-100 px-2.5 py-0.5 rounded-full">
+            ${escapeHTML(item.kategori)}
+          </span>
+          <h2 data-preview="${item.id}" class="font-bold text-base mt-2 cursor-pointer hover:text-amber-600">
+            ${escapeHTML(item.nama)}
+          </h2>
+          <p class="text-xs text-stone-500 mt-1 line-clamp-2">
+            ${escapeHTML(item.deskripsi)}
+          </p>
+        </div>
+
+        <div class="pt-3 border-t flex items-center justify-between gap-2">
+          <div>
+            <p class="font-extrabold text-sm">${rupiah(item.harga)}</p>
+            <p class="text-[11px] text-stone-400">Stok: ${item.stok}</p>
+          </div>
+          <button data-add="${item.id}" class="px-3 py-2 rounded-xl bg-amber-500 font-extrabold text-xs">
+            + Keranjang
           </button>
         </div>
       </div>
-    </div>
-  </div>
+    </article>
+  `).join("");
+}
 
-  <!-- Catalog Manager Modal -->
-  <div id="manager-modal" class="fixed inset-0 bg-black/60 z-40 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-6 py-4 border-b flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-stone-900">Kelola Produk — Faydur,Store</h3>
-        <button onclick="closeManager()" class="text-2xl font-bold text-stone-400 hover:text-stone-700">&times;</button>
-      </div>
-      <div class="p-6 overflow-y-auto space-y-6">
-        <form id="item-form" onsubmit="submitItem(event)" class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-          <input type="hidden" id="item-id" />
-          <p id="item-form-label" class="text-xs font-extrabold uppercase tracking-wider text-stone-600">Tambah Produk Baru</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="f-nama" required type="text" placeholder="Nama produk" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-            <input id="f-kategori" required type="text" placeholder="Kategori" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-            <input id="f-harga" required type="number" placeholder="Harga (Rp)" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-            <input id="f-stok" required type="number" placeholder="Stok" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-          </div>
-          <input id="f-foto" required type="url" placeholder="URL gambar produk" class="w-full border rounded-xl px-3 py-2 text-sm bg-white" />
-          <textarea id="f-deskripsi" required rows="2" placeholder="Deskripsi produk" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></textarea>
-          <div class="flex flex-wrap gap-2">
-            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold text-xs hover:bg-amber-400">Simpan</button>
-            <button type="button" onclick="clearItemForm()" class="px-4 py-2 rounded-xl border text-xs font-semibold text-stone-600 bg-white">Bersihkan</button>
-            <button type="button" onclick="restoreItems()" class="ml-auto text-xs font-semibold text-red-600 hover:underline">Reset 20 Produk Awal</button>
-          </div>
-        </form>
+function openPreview(id) {
+  const item = catalog.find(x => x.id == id);
+  if (!item) return;
 
-        <div id="manager-list" class="space-y-2"></div>
-      </div>
-    </div>
-  </div>
+  document.getElementById("preview-photo").src = item.foto;
+  document.getElementById("preview-cat").textContent = item.kategori;
+  document.getElementById("preview-title").textContent = item.nama;
+  document.getElementById("preview-price").textContent = rupiah(item.harga);
+  document.getElementById("preview-desc").textContent = item.deskripsi;
+  document.getElementById("preview-stock").textContent = item.stok;
 
-  <!-- Shopping Bag Drawer -->
-  <div id="bag-drawer" class="fixed inset-0 bg-black/60 z-40 hidden justify-end">
-    <div class="bg-white w-full max-w-md h-full flex flex-col p-6 shadow-2xl">
-      <div class="flex items-center justify-between pb-4 border-b">
-        <h3 class="font-extrabold text-lg text-stone-900">Keranjang Belanja</h3>
-        <button onclick="toggleDrawer(false)" class="text-2xl font-bold text-stone-400 hover:text-stone-700">&times;</button>
-      </div>
+  document.getElementById("preview-cart-btn").onclick = () => {
+    addBag(item.id);
+    closePreview();
+  };
 
-      <div id="bag-list" class="flex-1 overflow-y-auto py-4 space-y-2.5"></div>
+  const modal = document.getElementById("preview-modal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
 
-      <div class="border-t pt-4 space-y-4">
-        <div class="flex items-center justify-between font-extrabold text-base">
-          <span>Subtotal</span>
-          <span id="bag-subtotal" class="text-amber-600">Rp 0</span>
+function closePreview() {
+  const modal = document.getElementById("preview-modal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function openManager() {
+  drawManagerList();
+  const modal = document.getElementById("manager-modal");
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+function closeManager() {
+  const modal = document.getElementById("manager-modal");
+  modal.classList.add("hidden");
+  modal.classList.remove("flex");
+}
+
+function drawManagerList() {
+  document.getElementById("manager-list").innerHTML = catalog.map(item => `
+    <div class="flex items-center justify-between bg-stone-50 border rounded-xl p-2.5 text-xs gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="${escapeHTML(item.foto)}"
+          onerror="this.onerror=null;this.src='https://placehold.co/40'"
+          class="w-10 h-10 rounded-lg object-cover shrink-0">
+        <div class="truncate">
+          <p class="font-bold truncate">${escapeHTML(item.nama)}</p>
+          <p class="text-stone-500">${rupiah(item.harga)} • Stok ${item.stok}</p>
         </div>
-
-        <form id="order-form" onsubmit="sendOrderWhatsApp(event)" class="space-y-2.5">
-          <input id="o-nama" required type="text" placeholder="Nama lengkap pembeli" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          <input id="o-wa" required type="tel" placeholder="Nomor WhatsApp (cth: 081234567890)" class="w-full border rounded-xl px-3 py-2 text-sm" />
-          <textarea id="o-alamat" required rows="2" placeholder="Alamat lengkap pengiriman" class="w-full border rounded-xl px-3 py-2 text-sm"></textarea>
-          <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
-            Pesan via WhatsApp
-          </button>
-        </form>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button data-edit="${item.id}" class="text-amber-700 font-bold">Edit</button>
+        <button data-remove="${item.id}" class="text-red-600 font-bold">Hapus</button>
       </div>
     </div>
-  </div>
+  `).join("");
+}
 
-  <script>
-    const ADMIN_WA = "6287846433339";
-    const STORE_KEY = "faydur_store_catalog_v1";
+function submitItem(e) {
+  e.preventDefault();
 
-    const INITIAL_ITEMS = [
-      { id: 1, nama: "Tote Bag Kanvas Ilustrasi Kampus", kategori: "Fashion & Aksesoris", harga: 45000, stok: 25, deskripsi: "Tote bag bahan kanvas tebal premium dengan sablon ilustrasi karya mahasiswa desain. Muat laptop 14 inci dan buku kuliah.", foto: "https://images.unsplash.com/photo-1597484661643-2f5fef640dd1?auto=format&fit=crop&w=600&q=80" },
-      { id: 2, nama: "Kopi Susu Gula Aren Botol 500ml", kategori: "Kuliner", harga: 22000, stok: 40, deskripsi: "Racikan kopi robusta pilihan dengan gula aren organik dan susu segar. Cocok menemani begadang ngerjain skripsi.", foto: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80" },
-      { id: 3, nama: "Lampu Meja Belajar Kayu Minimalis", kategori: "Kriya & Dekorasi", harga: 85000, stok: 12, deskripsi: "Lampu meja estetik buatan tangan dari kayu pinus daur ulang dengan cahaya warm white yang nyaman di mata.", foto: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80" },
-      { id: 4, nama: "Sticker Pack Vinyl Anti Air (Isi 10)", kategori: "Merchandise", harga: 15000, stok: 60, deskripsi: "Set 10 stiker vinyl laminasi doff bertema kehidupan mahasiswa. Tahan air dan tidak meninggalkan bekas lem di laptop.", foto: "https://images.unsplash.com/photo-1572375992501-4b0892d50c69?auto=format&fit=crop&w=600&q=80" },
-      { id: 5, nama: "Keripik Pisang Cokelat Lumer", kategori: "Kuliner", harga: 18000, stok: 35, deskripsi: "Keripik pisang kepok renyah berbalut cokelat bubuk premium tanpa pemanis buatan. Kemasan pouch klip praktis.", foto: "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?auto=format&fit=crop&w=600&q=80" },
-      { id: 6, nama: "Notebook Planner Kuliah A5", kategori: "Alat Tulis", harga: 30000, stok: 30, deskripsi: "Buku catatan ukuran A5 dengan layout jadwal kuliah, tracker tugas, dan kertas 90 gsm yang tidak tembus tinta.", foto: "https://images.unsplash.com/photo-1531346878377-a5be20888e57?auto=format&fit=crop&w=600&q=80" },
-      { id: 7, nama: "Kaos Polos Oversized Cotton Combed 24s", kategori: "Fashion & Aksesoris", harga: 65000, stok: 28, deskripsi: "Kaos potongan oversized adem dan menyerap keringat, nyaman dipakai harian ke kampus maupun hangout.", foto: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80" },
-      { id: 8, nama: "Brownies Fudgy Almond Panggang", kategori: "Kuliner", harga: 48000, stok: 18, deskripsi: "Brownies cokelat pekat dengan lapisan shiny crust dan taburan kacang almond panggang. Pas buat hampers atau teman ngopi.", foto: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80" },
-      { id: 9, nama: "Stand Laptop Lipat Aluminium", kategori: "Aksesoris Tech", harga: 75000, stok: 22, deskripsi: "Penyangga laptop ergonomis yang bisa dilipat ringkas ke dalam tas, membantu posisi leher tetap nyaman saat mengetik.", foto: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80" },
-      { id: 10, nama: "Lilin Aromaterapi Lavender & Vanilla", kategori: "Kriya & Dekorasi", harga: 38000, stok: 24, deskripsi: "Scented candle berbahan soy wax alami dengan aroma menenangkan untuk membantu relaksasi setelah ujian atau presentasi.", foto: "https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=600&q=80" },
-      { id: 11, nama: "Gantungan Kunci Akrilik Custom Karakter", kategori: "Merchandise", harga: 16000, stok: 50, deskripsi: "Keychain akrilik cetak tajam dua sisi dengan ilustrasi original. Cocok untuk tas ransel, pouch, atau kunci kos.", foto: "https://images.unsplash.com/photo-1611080626919-7cf5a9dbab5b?auto=format&fit=crop&w=600&q=80" },
-      { id: 12, nama: "Dimsum Ayam Udang Frozen (Isi 10)", kategori: "Kuliner", harga: 32000, stok: 45, deskripsi: "Dimsum homemade penuh daging ayam dan udang segar, dilengkapi saus sambal pedas gurih. Tinggal kukus 10 menit.", foto: "https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80" },
-      { id: 13, nama: "Pouch Resleting Kanvas Serbaguna", kategori: "Fashion & Aksesoris", harga: 25000, stok: 35, deskripsi: "Dompet serbaguna untuk menyimpan charger, kabel data, pulpen, atau perlengkapan kecil di dalam tas.", foto: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80" },
-      { id: 14, nama: "Pulpen Gel 0.5mm Tinta Hitam (Pack 3)", kategori: "Alat Tulis", harga: 19000, stok: 70, deskripsi: "Pulpen tinta gel halus, cepat kering, dan tidak mudah blob saat dipakai menulis catatan kuliah dalam jumlah banyak.", foto: "https://images.unsplash.com/photo-1583485088034-697b5bc54ccd?auto=format&fit=crop&w=600&q=80" },
-      { id: 15, nama: "Tumbler Stainless Vacuum 500ml", kategori: "Aksesoris Tech", harga: 68000, stok: 20, deskripsi: "Botol minum insulated yang menjaga minuman tetap dingin hingga 12 jam atau hangat hingga 8 jam, anti tumpah.", foto: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80" },
-      { id: 16, nama: "Vas Bunga Keramik Mini Pastel", kategori: "Kriya & Dekorasi", harga: 42000, stok: 16, deskripsi: "Vas keramik mungil bernuansa pastel untuk bunga kering atau tanaman hias mini di meja belajar maupun kamar kos.", foto: "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?auto=format&fit=crop&w=600&q=80" },
-      { id: 17, nama: "Cookies Choco Chips Renyah (Toples)", kategori: "Kuliner", harga: 35000, stok: 30, deskripsi: "Soft & crunchy cookies dengan choco chips melimpah dan butter wangi. Camilan santai saat istirahat kelas.", foto: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=600&q=80" },
-      { id: 18, nama: "Mousepad Deskmat Hitam Polos XL", kategori: "Aksesoris Tech", harga: 52000, stok: 27, deskripsi: "Alas meja ukuran lebar dengan permukaan halus untuk pergerakan mouse presisi dan alas karet anti slip.", foto: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?auto=format&fit=crop&w=600&q=80" },
-      { id: 19, nama: "Topi Baseball Cap Katun Bordir", kategori: "Fashion & Aksesoris", harga: 40000, stok: 26, deskripsi: "Topi kasual berbahan katun nyaman dengan strap pengatur ukuran di bagian belakang, cocok untuk aktivitas outdoor.", foto: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80" },
-      { id: 20, nama: "Sticky Notes & Pembatas Buku Estetik", kategori: "Alat Tulis", harga: 14000, stok: 55, deskripsi: "Paket sticky notes warna lembut untuk menandai halaman penting jurnal, buku referensi, dan materi kuliah.", foto: "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=600&q=80" }
-    ];
+  const idVal = document.getElementById("item-id").value;
 
-    const rupiah = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+  const record = {
+    id: idVal ? Number(idVal) : Date.now(),
+    nama: document.getElementById("f-nama").value.trim(),
+    kategori: document.getElementById("f-kategori").value.trim(),
+    harga: Number(document.getElementById("f-harga").value),
+    stok: Number(document.getElementById("f-stok").value),
+    foto: document.getElementById("f-foto").value.trim(),
+    deskripsi: document.getElementById("f-deskripsi").value.trim()
+  };
 
-    let catalog = JSON.parse(localStorage.getItem(STORE_KEY)) || [...INITIAL_ITEMS];
-    let bag = [];
-    let activeCategory = "Semua";
+  if (idVal) {
+    const idx = catalog.findIndex(x => x.id == idVal);
+    if (idx > -1) catalog[idx] = record;
+  } else {
+    catalog.unshift(record);
+  }
 
-    function buildCategoryTabs() {
-      const cats = ["Semua", ...new Set(catalog.map((x) => x.kategori || "Umum"))];
-      if (!cats.includes(activeCategory)) activeCategory = "Semua";
+  saveCatalog();
+  buildCategoryTabs();
+  drawStorefront();
+  drawManagerList();
+  clearItemForm();
+}
 
-      const wrap = document.getElementById("category-tabs");
-      wrap.innerHTML = cats.map((cat) => {
-        const active = cat === activeCategory;
-        return `
-          <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? "bg-amber-500 text-stone-950" : "bg-stone-100 text-stone-600 hover:bg-stone-200"}">
-            ${cat}
-          </button>
-        `;
-      }).join("");
-    }
+function editItem(id) {
+  const item = catalog.find(x => x.id == id);
+  if (!item) return;
 
-    function selectCategory(cat) {
-      activeCategory = cat;
-      buildCategoryTabs();
-      drawStorefront();
-    }
+  document.getElementById("item-id").value = item.id;
+  document.getElementById("item-form-label").textContent = "Edit Produk: " + item.nama;
+  document.getElementById("f-nama").value = item.nama;
+  document.getElementById("f-kategori").value = item.kategori;
+  document.getElementById("f-harga").value = item.harga;
+  document.getElementById("f-stok").value = item.stok;
+  document.getElementById("f-foto").value = item.foto;
+  document.getElementById("f-deskripsi").value = item.deskripsi;
 
-    function drawStorefront() {
-      document.getElementById("catalog-total").textContent = `${catalog.length} Item`;
-      const q = (document.getElementById("search-box").value || "").trim().toLowerCase();
+  document.getElementById("item-form").scrollIntoView({behavior:"smooth"});
+}
 
-      const filtered = catalog.filter((item) => {
-        const matchCat = activeCategory === "Semua" || item.kategori === activeCategory;
-        const matchText = !q || item.nama.toLowerCase().includes(q) || (item.deskripsi || "").toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
+function removeItem(id) {
+  if (!confirm("Yakin ingin menghapus produk ini?")) return;
 
-      const grid = document.getElementById("store-grid");
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white border rounded-2xl p-10 text-center text-sm text-stone-500">Produk tidak ditemukan.</div>`;
-        return;
-      }
+  catalog = catalog.filter(x => x.id != id);
+  bag = bag.filter(x => x.id != id);
 
-      grid.innerHTML = filtered.map((item) => `
-        <article class="bg-white border border-stone-200 rounded-2xl overflow-hidden flex flex-col hover:shadow-md transition">
-          <img onclick="openPreview(${item.id})" src="${item.foto}" alt="${item.nama}"
-            onerror="this.src='https://via.placeholder.com/400x300?text=Faydur%2CStore'"
-            class="w-full h-44 object-cover cursor-pointer" />
-          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-            <div>
-              <span class="text-[11px] font-bold bg-stone-100 text-stone-700 px-2.5 py-0.5 rounded-full">${item.kategori}</span>
-              <h2 onclick="openPreview(${item.id})" class="font-bold text-stone-900 text-base mt-2 cursor-pointer hover:text-amber-600">${item.nama}</h2>
-              <p class="text-xs text-stone-500 mt-1 line-clamp-2">${item.deskripsi}</p>
-            </div>
-            <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
-              <div>
-                <p class="font-extrabold text-stone-900 text-sm">${rupiah(item.harga)}</p>
-                <p class="text-[11px] text-stone-400">Stok: ${item.stok}</p>
-              </div>
-              <button onclick="addBag(${item.id})" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-extrabold text-xs transition">
-                + Keranjang
-              </button>
-            </div>
-          </div>
-        </article>
-      `).join("");
-    }
+  saveCatalog();
+  buildCategoryTabs();
+  drawStorefront();
+  drawManagerList();
+  drawBag();
+}
 
-    function openPreview(id) {
-      const item = catalog.find((x) => x.id == id);
-      if (!item) return;
-      document.getElementById("preview-photo").src = item.foto;
-      document.getElementById("preview-cat").textContent = item.kategori;
-      document.getElementById("preview-title").textContent = item.nama;
-      document.getElementById("preview-price").textContent = rupiah(item.harga);
-      document.getElementById("preview-desc").textContent = item.deskripsi;
-      document.getElementById("preview-stock").textContent = item.stok;
-      document.getElementById("preview-cart-btn").onclick = () => {
-        addBag(item.id);
-        closePreview();
-      };
-      const m = document.getElementById("preview-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
+function clearItemForm() {
+  document.getElementById("item-form").reset();
+  document.getElementById("item-id").value = "";
+  document.getElementById("item-form-label").textContent = "Tambah Produk Baru";
+}
 
-    function closePreview() {
-      const m = document.getElementById("preview-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
+function restoreItems() {
+  if (!confirm("Kembalikan katalog ke 20 produk awal?")) return;
 
-    function openManager() {
-      drawManagerList();
-      const m = document.getElementById("manager-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
+  catalog = [...INITIAL_ITEMS];
+  bag = [];
 
-    function closeManager() {
-      const m = document.getElementById("manager-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
+  localStorage.removeItem(STORE_KEY);
 
-    function drawManagerList() {
-      document.getElementById("manager-list").innerHTML = catalog.map((item) => `
-        <div class="flex items-center justify-between bg-stone-50 border rounded-xl p-2.5 text-xs gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img src="${item.foto}" class="w-10 h-10 rounded-lg object-cover shrink-0" onerror="this.src='https://via.placeholder.com/40'" />
-            <div class="truncate">
-              <p class="font-bold text-stone-800 truncate">${item.nama}</p>
-              <p class="text-stone-500">${rupiah(item.harga)} &bull; Stok ${item.stok}</p>
-            </div>
-          </div>
-          <div class="flex gap-2 shrink-0">
-            <button onclick="editItem(${item.id})" class="text-amber-700 font-bold hover:underline">Edit</button>
-            <button onclick="removeItem(${item.id})" class="text-red-600 font-bold hover:underline">Hapus</button>
+  buildCategoryTabs();
+  drawStorefront();
+  drawManagerList();
+  drawBag();
+  clearItemForm();
+}
+
+function addBag(id) {
+  const prod = catalog.find(x => x.id == id);
+  if (!prod) return;
+
+  if (prod.stok <= 0) {
+    alert("Maaf, stok produk habis.");
+    return;
+  }
+
+  const found = bag.find(x => x.id == id);
+  const currentQty = found ? found.qty : 0;
+
+  if (currentQty >= prod.stok) {
+    alert("Jumlah melebihi stok tersedia.");
+    return;
+  }
+
+  if (found) found.qty += 1;
+  else bag.push({...prod, qty:1});
+
+  drawBag();
+}
+
+function drawBag() {
+  const totalQty = bag.reduce((s,x) => s + x.qty, 0);
+  document.getElementById("bag-badge").textContent = totalQty;
+
+  const list = document.getElementById("bag-list");
+
+  if (bag.length === 0) {
+    list.innerHTML = `
+      <p class="text-sm text-stone-400 text-center py-8">
+        Keranjang masih kosong.
+      </p>`;
+
+    document.getElementById("bag-subtotal").textContent = rupiah(0);
+    document.getElementById("bag-total").textContent = rupiah(0);
+    return;
+  }
+
+  let sum = 0;
+
+  list.innerHTML = bag.map((x,i) => {
+    sum += x.harga * x.qty;
+
+    return `
+      <div class="flex items-center justify-between bg-stone-50 border rounded-xl p-3 text-xs gap-2">
+        <div>
+          <p class="font-bold">${escapeHTML(x.nama)}</p>
+          <p class="text-stone-500">${rupiah(x.harga)} × ${x.qty}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <button data-minus="${x.id}" class="border rounded px-2 py-1">−</button>
+            <span>${x.qty}</span>
+            <button data-plus="${x.id}" class="border rounded px-2 py-1">+</button>
           </div>
         </div>
-      `).join("");
-    }
+        <button data-delete-bag="${x.id}" class="text-red-600 font-bold">Hapus</button>
+      </div>
+    `;
+  }).join("");
 
-    function submitItem(e) {
-      e.preventDefault();
-      const idVal = document.getElementById("item-id").value;
-      const record = {
-        id: idVal ? Number(idVal) : Date.now(),
-        nama: document.getElementById("f-nama").value.trim(),
-        kategori: document.getElementById("f-kategori").value.trim() || "Umum",
-        harga: Number(document.getElementById("f-harga").value) || 0,
-        stok: Number(document.getElementById("f-stok").value) || 0,
-        foto: document.getElementById("f-foto").value.trim(),
-        deskripsi: document.getElementById("f-deskripsi").value.trim()
-      };
+  document.getElementById("bag-subtotal").textContent = rupiah(sum);
+  document.getElementById("bag-total").textContent = rupiah(sum + SHIPPING_FEE);
+}
 
-      if (idVal) {
-        const idx = catalog.findIndex((x) => x.id == idVal);
-        if (idx > -1) catalog[idx] = record;
-      } else {
-        catalog.unshift(record);
-      }
+function toggleDrawer(show) {
+  const drawer = document.getElementById("bag-drawer");
 
-      localStorage.setItem(STORE_KEY, JSON.stringify(catalog));
-      buildCategoryTabs();
-      drawStorefront();
-      drawManagerList();
-      clearItemForm();
-    }
-
-    function editItem(id) {
-      const item = catalog.find((x) => x.id == id);
-      if (!item) return;
-      document.getElementById("item-id").value = item.id;
-      document.getElementById("item-form-label").textContent = "Edit Produk: " + item.nama;
-      document.getElementById("f-nama").value = item.nama;
-      document.getElementById("f-kategori").value = item.kategori;
-      document.getElementById("f-harga").value = item.harga;
-      document.getElementById("f-stok").value = item.stok;
-      document.getElementById("f-foto").value = item.foto;
-      document.getElementById("f-deskripsi").value = item.deskripsi;
-    }
-
-    function removeItem(id) {
-      catalog = catalog.filter((x) => x.id != id);
-      localStorage.setItem(STORE_KEY, JSON.stringify(catalog));
-      buildCategoryTabs();
-      drawStorefront();
-      drawManagerList();
-    }
-
-    function clearItemForm() {
-      document.getElementById("item-form").reset();
-      document.getElementById("item-id").value = "";
-      document.getElementById("item-form-label").textContent = "Tambah Produk Baru";
-    }
-
-    function restoreItems() {
-      localStorage.removeItem(STORE_KEY);
-      catalog = [...INITIAL_ITEMS];
-      buildCategoryTabs();
-      drawStorefront();
-      drawManagerList();
-      clearItemForm();
-    }
-
-    function addBag(id) {
-      const prod = catalog.find((x) => x.id == id);
-      if (!prod) return;
-      const found = bag.find((x) => x.id == id);
-      if (found) found.qty += 1;
-      else bag.push({ ...prod, qty: 1 });
-      drawBag();
-    }
-
-    function drawBag() {
-      const totalQty = bag.reduce((s, x) => s + x.qty, 0);
-      document.getElementById("bag-badge").textContent = totalQty;
-
-      const list = document.getElementById("bag-list");
-      if (bag.length === 0) {
-        list.innerHTML = `<p class="text-sm text-stone-400 text-center py-8">Keranjang masih kosong.</p>`;
-        document.getElementById("bag-subtotal").textContent = rupiah(0);
-        return;
-      }
-
-      let sum = 0;
-      list.innerHTML = bag.map((x, i) => {
-        sum += x.harga * x.qty;
-        return `
-          <div class="flex items-center justify-between bg-stone-50 border rounded-xl p-3 text-xs gap-2">
-            <div>
-              <p class="font-bold text-stone-800">${x.nama}</p>
-              <p class="text-stone-500">${rupiah(x.harga)} &times; ${x.qty}</p>
-            </div>
-            <button onclick="bag.splice(${i}, 1); drawBag()" class="text-red-600 font-bold">Hapus</button>
-          </div>
-        `;
-      }).join("");
-      document.getElementById("bag-subtotal").textContent = rupiah(sum);
-    }
-
-    function toggleDrawer(show) {
-      const d = document.getElementById("bag-drawer");
-      if (show) {
-        drawBag();
-        d.classList.remove("hidden");
-        d.classList.add("flex");
-      } else {
-        d.classList.add("hidden");
-        d.classList.remove("flex");
-      }
-    }
-
-    function sendOrderWhatsApp(e) {
-      e.preventDefault();
-      if (bag.length === 0) return;
-
-      const inv = "FDS-" + Date.now().toString().slice(-6);
-      const buyer = document.getElementById("o-nama").value.trim();
-      const phone = document.getElementById("o-wa").value.trim();
-      const address = document.getElementById("o-alamat").value.trim();
-      const total = bag.reduce((s, x) => s + x.harga * x.qty, 0);
-
-      let msg = `Halo *Faydur,Store*, saya ingin memesan:\n\n`;
-      msg += `No. Pesanan: *${inv}*\n`;
-      msg += `Nama: ${buyer}\n`;
-      msg += `WhatsApp: ${phone}\n`;
-      msg += `Alamat: ${address}\n\n`;
-      msg += `Rincian Produk:\n`;
-      bag.forEach((x) => {
-        msg += `- ${x.nama} (${x.qty}x) = ${rupiah(x.harga * x.qty)}\n`;
-      });
-      msg += `\nTotal: *${rupiah(total)}*`;
-
-      window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`, "_blank");
-      bag = [];
-      drawBag();
-      toggleDrawer(false);
-      e.target.reset();
-    }
-
-    buildCategoryTabs();
-    drawStorefront();
+  if (show) {
     drawBag();
-  </script>
+    drawer.classList.remove("hidden");
+    drawer.classList.add("flex");
+  } else {
+    drawer.classList.add("hidden");
+    drawer.classList.remove("flex");
+  }
+}
+
+async function copyDana() {
+  try {
+    await navigator.clipboard.writeText(DANA_NUMBER);
+    alert("Nomor DANA berhasil disalin: " + DANA_NUMBER);
+  } catch {
+    prompt("Salin nomor DANA berikut:", DANA_NUMBER);
+  }
+}
+
+function sendOrderWhatsApp(e) {
+  e.preventDefault();
+
+  if (bag.length === 0) {
+    alert("Keranjang masih kosong!");
+    return;
+  }
+
+  const inv = "FDS-" + Date.now().toString().slice(-6);
+  const buyer = document.getElementById("o-nama").value.trim();
+  const phone = document.getElementById("o-wa").value.trim();
+  const address = document.getElementById("o-alamat").value.trim();
+
+  const subtotal = bag.reduce((s,x) => s + x.harga * x.qty, 0);
+  const total = subtotal + SHIPPING_FEE;
+
+  let msg = `Halo *Faydur,Store*, saya ingin memesan:\n\n`;
+
+  msg += `No. Pesanan: *${inv}*\n`;
+  msg += `Nama: ${buyer}\n`;
+  msg += `WhatsApp: ${phone}\n`;
+  msg += `Alamat: ${address}\n\n`;
+
+  msg += `*RINCIAN PRODUK*\n`;
+
+  bag.forEach(x => {
+    msg += `- ${x.nama} (${x.qty}x) = ${rupiah(x.harga * x.qty)}\n`;
+  });
+
+  msg += `\nSubtotal Produk: ${rupiah(subtotal)}`;
+  msg += `\nOngkos Kirim: ${rupiah(SHIPPING_FEE)}`;
+  msg += `\n*TOTAL PEMBAYARAN: ${rupiah(total)}*\n\n`;
+
+  msg += `*METODE PEMBAYARAN: DANA*\n`;
+  msg += `Nama Penerima: ${DANA_NAME}\n`;
+  msg += `Nomor DANA: ${DANA_NUMBER}\n\n`;
+  msg += `Saya akan melakukan pembayaran sesuai total tersebut. Mohon konfirmasi pesanan saya. Terima kasih!`;
+
+  const url = `https://wa.me/${ADMIN_WA}?text=${encodeURIComponent(msg)}`;
+
+  window.open(url, "_blank");
+
+  // Keranjang tidak dikosongkan otomatis agar pesanan
+  // tetap tersedia jika WhatsApp belum berhasil dibuka.
+}
+
+// EVENT LISTENERS
+document.getElementById("search-box").addEventListener("input", drawStorefront);
+
+document.getElementById("category-tabs").addEventListener("click", e => {
+  const btn = e.target.closest("[data-category]");
+  if (btn) selectCategory(btn.dataset.category);
+});
+
+document.getElementById("store-grid").addEventListener("click", e => {
+  const preview = e.target.closest("[data-preview]");
+  const add = e.target.closest("[data-add]");
+
+  if (preview) openPreview(preview.dataset.preview);
+  if (add) addBag(add.dataset.add);
+});
+
+document.getElementById("manager-list").addEventListener("click", e => {
+  const edit = e.target.closest("[data-edit]");
+  const remove = e.target.closest("[data-remove]");
+
+  if (edit) editItem(edit.dataset.edit);
+  if (remove) removeItem(remove.dataset.remove);
+});
+
+document.getElementById("bag-list").addEventListener("click", e => {
+  const plus = e.target.closest("[data-plus]");
+  const minus = e.target.closest("[data-minus]");
+  const del = e.target.closest("[data-delete-bag]");
+
+  if (plus) addBag(Number(plus.dataset.plus));
+
+  if (minus) {
+    const item = bag.find(x => x.id == minus.dataset.minus);
+    if (item) {
+      item.qty--;
+      if (item.qty <= 0) bag = bag.filter(x => x.id != item.id);
+      drawBag();
+    }
+  }
+
+  if (del) {
+    bag = bag.filter(x => x.id != del.dataset.deleteBag);
+    drawBag();
+  }
+});
+
+document.getElementById("item-form").addEventListener("submit", submitItem);
+document.getElementById("order-form").addEventListener("submit", sendOrderWhatsApp);
+
+// INISIALISASI
+buildCategoryTabs();
+drawStorefront();
+drawBag();
+</script>
+
 </body>
 </html>
